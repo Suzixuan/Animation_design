@@ -1,0 +1,73 @@
+:root{color-scheme:dark;--gold:#deb373;--muted:#b5aa99;--rule:#393127;--serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:35px}
+body{margin:0;color:#f8efdd;background:#090908;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:inherit;text-decoration:none;transition:color .2s}
+a:hover,button:focus-visible{color:#ffe4a5}
+:focus-visible{outline:2px solid #deb373;outline-offset:5px}
+header,footer{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+header{position:absolute;z-index:1;top:0;left:0;width:100%;padding:32px 5.5vw}
+.by,nav,.eyebrow,.read,.label,figcaption{display:flex;align-items:center}
+.by{gap:12px;font:italic 24px Georgia,serif}
+.by svg{color:var(--gold)}
+nav{gap:3vw;color:#dfd3bf}
+.cover{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 85% 18%,#20190f55,transparent 53%),#000;min-height:max(670px,100svh);display:grid;align-items:center}
+.botanical{position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:screen}
+.botanical img{position:absolute;width:min(92vw,125vh);height:auto;bottom:0;left:calc(30vw - min(27vw,36vh))}
+#dust{position:absolute;inset:0;width:100%;height:100%}
+.title{margin:48px 5vw 0 61%;max-width:480px}
+.eyebrow,.label{color:var(--gold);gap:16px;font:12px/1.6 Georgia,var(--serif);letter-spacing:.17em}
+.eyebrow span{font-size:20px;font-style:italic;letter-spacing:.04em}
+i{width:48px;height:1px;background:#957348}
+h1,h2,blockquote{font-family:var(--serif);font-weight:400;text-wrap:balance}
+h1{font-size:min(7.35vw,112px);margin:26px 0;letter-spacing:.07em;line-height:1.2;white-space:nowrap}
+.title p{color:#c7beae;max-width:23em;font-size:clamp(16px,1.23vw,20px);line-height:2;letter-spacing:.025em;margin:0}
+.read{gap:14px;color:#e3c89e;font-size:14px;margin-top:46px;width:fit-content}
+.read span{border:1px solid #88724e;border-radius:50%;display:grid;place-items:center;width:38px;height:38px;font:20px Georgia;transition:transform .2s}
+.read:hover span{transform:translateY(4px)}
+article,footer{width:min(990px,86%);margin:auto}
+.entry{display:grid;grid-template-columns:28% 1fr;padding:clamp(70px,8vw,130px) 0;align-items:start}
+.label{padding-top:12px;font:12px/1.6 Georgia,var(--serif);letter-spacing:.13em}
+.label i{width:28px}
+h2{font-size:clamp(30px,3.2vw,45px);line-height:1.4;margin:0 0 32px}
+.entry p{color:#c7c1b7;line-height:2.1;font-size:17px;margin:1em 0 0}
+.entry a{color:#e7c38b;border-bottom:1px solid #8f7244;padding-bottom:4px}
+.entry a:hover{color:#fff}
+figure{margin:0}
+#petal{width:100%;background:radial-gradient(ellipse at center,#211b11 0,#080705 47%,#030303 75%);border:0;display:grid;place-items:center;position:relative;cursor:pointer;height:clamp(260px,40vw,450px);padding:0;overflow:hidden;touch-action:manipulation}
+#petal canvas,#petal img{max-width:100%;height:100%;object-fit:contain;position:absolute}
+#petal img{height:44%}
+#petal.ready img{display:none}
+figcaption{justify-content:space-between;gap:6px 15px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:16px 0;border-bottom:1px solid var(--rule)}
+figcaption .label{padding:0;letter-spacing:.06em}
+.entry .note{color:var(--muted);font-size:14px}
+.entry+.entry,footer{border-top:1px solid var(--rule)}
+blockquote{font-size:clamp(25px,2.6vw,36px);margin:38px 0;line-height:1.7;color:#f2d5a4}
+.notes{display:inline-block;margin-top:48px;line-height:1.7}
+footer{padding:32px 0 45px;color:var(--muted)}
+@media(max-aspect-ratio:6/5) and (min-width:761px){
+ .botanical img{width:90vw;bottom:calc(47% - 36vw);mask-image:linear-gradient(#000 84%,transparent)}
+ .title{margin-left:62%;margin-top:0}
+}
+@media(min-width:761px) and (max-width:1050px){.eyebrow{font-size:10px;gap:10px;white-space:nowrap}.eyebrow i{width:30px}.eyebrow span{font-size:16px}.entry{grid-template-columns:31% 1fr}}@media(max-width:760px){
+ header{padding:20px 5%;font-size:12px}
+ nav{gap:16px}
+ .by{font-size:19px;gap:6px}
+ .by svg{width:26px}
+ .cover{display:block;padding-top:65px;min-height:0}
+ .botanical{position:relative;height:min(105vw,54svh);min-height:260px}
+ .botanical img{width:min(143vw,74svh);bottom:auto;top:-8%;left:max(5vw,calc(50vw - 23svh));mask-image:linear-gradient(#000 75%,transparent 95%)}
+ .title{margin:0;padding:12px 8% 60px}
+ h1{margin:16px 0;font-size:clamp(48px,14vw,70px)}
+ .eyebrow{font-size:10px}
+ .eyebrow span{font-size:16px}
+ .title p,.entry p{font-size:16px}
+ .read{margin-top:26px}
+ .entry{grid-template-columns:1fr;gap:24px;padding:54px 0}
+ .label{padding-top:0}
+ h2{margin-bottom:20px}
+ .notes{font-size:15px}
+}
+@media(max-width:380px){nav a:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+

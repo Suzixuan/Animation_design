@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060605">
+<title>白花转身 · No.23 — Suzixuan</title>
+<meta name="description" content="我想模仿一朵转动的花。结果做到 0.9，又退回了 0.7。记一次视频、Blender 和 WebGL 的交互练习。">
+<link rel="stylesheet" href="style.css">
+<script defer src="embers.js"></script>
+</head>
+<body id="top">
+<header>
+  <a class="by" href="https://github.com/Suzixuan/Animation_design/tree/master/docs" aria-label="Suzixuan 的动画练习集">
+  <svg viewBox="-24 -24 48 48" width="35" height="35" fill="none" stroke="currentColor" aria-hidden="true">
+    <ellipse id="leaf" cy="-10" rx="6.2" ry="11.8"/><use href="#leaf" transform="rotate(60)"/><use href="#leaf" transform="rotate(120)"/><use href="#leaf" transform="rotate(180)"/><use href="#leaf" transform="rotate(240)"/><use href="#leaf" transform="rotate(300)"/>
+  </svg>Suzixuan</a>
+  <nav><a href="#process">模仿过程</a><a href="#test">试一片</a><a href="https://github.com/Suzixuan/Animation_design/blob/master/docs/TEST-23/README.md">交接笔记 ↗</a></nav>
+</header>
+<main>
+<section class="cover">
+  <div class="botanical">
+    <img src="poppy.png" width="1448" height="1086" alt="自己生成的六瓣白花，逆光下的花瓣透出金色的细褶">
+    <canvas id="dust" aria-hidden="true"></canvas>
+  </div>
+  <div class="title">
+    <div class="eyebrow"><span>№ 23</span> <i></i> ANIMATION DESIGN</div>
+    <h1>白花转身</h1>
+    <p>本来就想模仿一朵花，转一转，鼠标碰一下，花瓣飘起来，烧掉。<br>结果做到 0.9，又退回了 0.7。</p>
+    <a class="read" href="#process"><span>↓</span> 说说我绕的弯路</a>
+  </div>
+</section>
+<article id="process">
+  <section class="entry">
+    <div class="label">01 <i></i> MOTION</div>
+    <div>
+      <h2>让它转一下，有多难？</h2>
+      <p>在 X 上看到 <a href="https://x.com/kaolti/status/2137609338244026875">Zsolt Kacso 的这朵花 ↗</a>，挺喜欢的，就想着自己也试一下。先搞了张六瓣图，也就是上面这张。拿去做曲面投影，正面看还行，一转，花心就重影了。背面长什么样，一张图里哪有啊。</p>
+      <p>又去试了即梦。首尾帧给同一张图，它开了又合。换 Seedance 1.0 Fast，给首帧加文字，生成了 5 秒。说好的往左转呢？花倒是开得挺起劲的。</p>
+      <p>后来原作者确认花用的是视频。我就想，手上这段录屏都已经在转了，虽然糊了点，先拿它在本地把鼠标交互走通，行不行？</p>
+    </div>
+  </section>
+  <figure id="test">
+    <button type="button" id="petal" aria-label="点燃花瓣，燃尽后自动复原">
+      <canvas width="960" height="540" aria-hidden="true"></canvas>
+      <img src="petal.png" alt="单片金色花瓣" width="1792" height="896">
+    </button>
+    <figcaption><span class="label">FIG. 01　 /　单瓣练习</span><span id="hint">鼠标碰一下花瓣，或轻点试试</span></figcaption>
+  </figure>
+  <section class="entry">
+    <div class="label">02 <i></i> HOVER</div>
+    <div>
+      <h2>明明碰到了，怎么没反应？</h2>
+      <p>有一回我还以为是卡。把视频停在第 303 帧，花瓣已经伸到鼠标底下了，但程序要等到第 313 帧才认。差了 10 帧，手上就感觉慢半拍。</p>
+      <p>后来用 Blender 做单瓣的弯曲和翻转，网页按视频时间去取姿态。花瓣画在哪儿，鼠标就拿同一张网格去碰。提前飞走的地方，局部补一下。再碰一次，用 WebGL2 画焦边和火星。先弄好一片，再做到 11 片。</p>
+      <p class="note">上面的小样用我自己生成的单瓣和 Canvas 2D 演示点燃。整朵花转动的录屏只留在本地做对照。</p>
+    </div>
+  </section>
+  <section class="entry">
+    <div class="label">03 <i></i> BACK TO 0.7</div>
+    <div>
+      <h2>补了四瓣，反而更假了。</h2>
+      <p>有几个角度我嫌花太稀，又用 Blender 往后面补了四片。0.8 转速对不上，0.9 干脆用 OpenCV 跟踪原片，连花瓣的纹路也折腾了。算出来的误差是小了，放起来一看，还是各转各的。算了，先回到 0.7。</p>
+      <p>下次我得先想清楚一件事。</p>
+      <blockquote>鼠标把这片花瓣摘走以后，<br>它后面应该露出什么？</blockquote>
+      <p>再做类似的东西，我会先留一份没有这片花瓣的底图，再单独出这片花瓣。拿最容易穿帮的那几秒，摘一次，放一遍。看着对了，再做剩下的。</p>
+      <a class="notes" href="https://github.com/Suzixuan/Animation_design/blob/master/docs/TEST-23/README.md">下次开工前，翻翻这份交接笔记 ↗</a>
+    </div>
+  </section>
+</article>
+</main>
+<footer><a href="https://github.com/Suzixuan/Animation_design/tree/master/docs/TEST-23">GitHub · No.23 ↗</a><a href="#top">回到顶部 ↑</a></footer>
+</body>
+</html>
