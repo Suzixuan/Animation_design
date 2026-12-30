@@ -193,9 +193,3 @@
 
 
 
-
-#### No.23 白花转身 · [展示页](https://suzixuan.github.io/Animation_design/TEST-23/) · [交接笔记](TEST-23/README.md)
-
-> 本来就想模仿一朵花，鼠标碰一下，花瓣飘起来，烧掉。折腾到 0.9，回头一看，补上去的几片跟原来的花各转各的。算了，先回到 0.7。留个单瓣在这里，碰一下试试。
-
-灵感来自 [Zsolt Kacso 的作品](https://x.com/kaolti/status/2137609338244026875)。
