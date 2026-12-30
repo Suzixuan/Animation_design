@@ -12,7 +12,7 @@ for(let k=0;k<field.length;k++){
   field[k]=255*(.39*octave(x/32,y/38)+.27*octave(x/13,y/14)+.19*octave(x/5,y/7)+.1*octave(x/2,y/3)+.05*rand());
 }
 function delay(p,u,v){
-  const b=p.fire,x=u*p.w,y=v*p.h,d=Math.hypot(x-b.x,(y-b.y)*1.08);
+  const b=p.fire,x=u*b.w,y=v*b.h,d=Math.hypot(x-b.x,(y-b.y)*1.08);
   return d+clamp(d/48)*b.scale*(field[(x&255)+(y&255)*256]/255-.5);
 }
 const motes=[];
@@ -21,11 +21,10 @@ function spark(x,y,k=1){
   motes.push({x,y,vx:26+(rand()-.5)*123*k,vy:-(32+rand()*160)*k,
     life:.41+rand()*.87,t:0,r:r>.92?3+rand()*2:1.05+rand()*1.8});
 }
-function burst(pt,n){for(let i=0;i<n;i++)spark(pt.x,pt.y,1.23)}
 function ignite(p,pt){
   if(p.fire||p.spent)return;
   const x=pt.u*p.w,y=pt.v*p.h,scale=.77*Math.max(p.w,p.h);
-  const b=p.fire={x,y,scale,start:p.age,front:0,rate:0,ash:[],next:0};
+  const b=p.fire={x,y,w:p.w,h:p.h,scale,start:p.age,front:0,rate:0,ash:[],next:0};
   let far=0;
   const count=Math.max(600,Math.floor(.034*p.w*p.h));
   for(let j=0;j<count;j++){
@@ -38,7 +37,6 @@ function ignite(p,pt){
   b.rate=(far+25)/(1.17+Math.min(.58,far/500));
   b.ash.sort((a,b)=>a.t-b.t);
   b.end=(far+scale*.18+38)/b.rate;
-  burst(pt,24);
 }
 function burn(p){
   const b=p.fire,t=p.age-b.start;
@@ -51,7 +49,7 @@ function burn(p){
     }
   }
 }
-function drawAsh(dt,now){
+function drawAsh(dt){
   let n=0;
   for(let i=0;i<motes.length;i++){
     const m=motes[i];m.t+=dt;
@@ -62,13 +60,5 @@ function drawAsh(dt,now){
     renderer.dot(m.x,m.y,m.r*(1-.36*u),(.87+.13*Math.cos(m.t*32))*(1-u*u));
   }
   motes.length=n;
-  while(trace.length&&now-trace[0].time>250)trace.shift();
-  for(let i=0;i<trace.length;i++){
-    const b=trace[i],a=trace[i-1]||b;
-    const f=clamp(1-(now-b.time)/250);
-    const steps=Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/3);
-    if(steps<44)for(let j=0;j<steps;j++)renderer.dot(lerp(a.x,b.x,j/steps),lerp(a.y,b.y,j/steps),1.6,.27*f*f);
-    if(i===trace.length-1)renderer.dot(b.x,b.y,5,.83*f);
-  }
   renderer.flush();
 }

@@ -34,7 +34,7 @@ function project(p,u,v){
   return {x:t[k]*(1-a-b)+t[k+4]*a+t[k+8]*b,y:t[k+1]*(1-a-b)+t[k+5]*a+t[k+9]*b};
 }
 function hit(p,pt){
-  if(!pt||pt.x<p.left||pt.y<p.top||pt.x>p.right||pt.y>p.bottom||p.alpha<.18||p.spent||p.fire)return null;
+  if(!pt||pt.x<p.left||pt.y<p.top||pt.x>p.right||pt.y>p.bottom||p.attached||p.alpha<.18||p.spent||p.fire)return null;
   const t=p.tri;
   for(let i=0;i<t.length;i+=12){
     const x=pt.x-t[i],y=pt.y-t[i+1],a=t[i+4]-t[i],b=t[i+5]-t[i+1],c=t[i+8]-t[i],d=t[i+9]-t[i+1];
@@ -43,47 +43,37 @@ function hit(p,pt){
     const s=(x*d-y*c)/det,q=(a*y-b*x)/det;
     if(s<-.0001||q<-.0001||s+q>1.0001)continue;
     const u=t[i+2]*(1-s-q)+t[i+6]*s+t[i+10]*q,v=t[i+3]*(1-s-q)+t[i+7]*s+t[i+11]*q;
-    if(alpha(p,u,v)>(p.waiting?205:42))return {...pt,u,v};
+    if(alpha(p,u,v)>56)return {...pt,u,v};
   }
   return null;
 }
 const freeAt=[63,63,155,231,303,622,750,863,927,1031,1084];
+// The video controls separation. Contact only starts combustion.
 function contact(p,pt){
   const pick=hit(p,pt);
   if(!pick)return false;
-  if(p.lock)return true;
-  if(p.waiting){
-    const [,,,,,,,x,y,X,Y]=p.patch;
-    p.lift={at:p.age,cx:(x+X)/2,cy:(y+Y)/2,w:X-x,h:Y-y};
-    airborne(p);
-    const here=hit(p,pt)||{...pt,u:clamp((pt.x-x)/(X-x)),v:clamp((pt.y-y)/(Y-y))};
-    if(p.f>=freeAt[p.i])ignite(p,here);
-    else{p.lock=true;burst(pt,17)}
-  }else if(p.i===6&&p.n<752&&p.lift===null){
-    p.lift={at:p.age};p.lock=true;burst(pt,17);
-  }else if(p.i!==6||p.n>=752){
-    if(p.i===6)p.anchor=[p.left,p.top];
-    ignite(p,pick);
-  }
+  ignite(p,pick);
   return true;
 }
-function patchFor(i,f){
-  const entry=preFrames[i][f];
-  if(!entry)return null;
-  const [sheet,l,t,x,y,w,h]=entry;
-  const patch={i,alpha:1,bright:1,patch:entry};
-  imageAt(patch,coverImages[sheet],l,t,w,h);rect(patch,x,y,w*2,h*2);
-  return patch;
-}
 function airborne(p){
-  const i=p.i,m=meshes[i],o=tracks[i],lift=p.lift,t=Math.max(0,p.age-(lift?.at||0));
-  p.waiting=false;imageAt(p,o.sheet);
+  const i=p.i,m=meshes[i],o=tracks[i],t=Math.max(0,p.age);
+  imageAt(p,o.sheet);
   const z=Math.min(41.999,t*12),a=Math.floor(z),u=z-a,A=m.frames[a],B=m.frames[a+1];
   const pts=p.pts||(p.pts=new Float32Array(A.length));
-  const dist=(1-Math.exp(-3*t)),decay=Math.exp(-3.8*t)*(1+3.8*t);
-  const x=(lift?.cx??o.x)+(i===1?189:164)*t+16*Math.sin(t*(1.5+i*.1))+(lift?dist*36:0);
-  const y=(lift?.cy??o.y)-(i===1?42:96)*t-14*Math.sin(t*2.34)-(lift?dist*29:0);
-  const sx=lift?lerp(1,lift.w/p.w,decay):1,sy=lift?lerp(1,lift.h/p.h,decay):1;
+  let x=o.x+(i===1?189:164)*t+16*Math.sin(t*(1.5+i*.1));
+  let y=o.y-(i===1?42:96)*t-14*Math.sin(t*2.34);
+  let sx=1,sy=1;
+  // In the short gap between visible release and the mesh handoff the film
+  // still contains this petal. Only replace it if it is already burning.
+  p.cover=null;
+  if(p.age<0){
+    const [sheet,l,top,px,py,w,h,L,T,R,D]=preFrames[i][p.f];
+    const c=p.patch||(p.patch={alpha:1,bright:1});
+    imageAt(c,coverImages[sheet],l,top,w,h);
+    rect(c,px,py,w*2,h*2);
+    p.cover=c;
+    x=(L+R)/2;y=(T+D)/2;sx=(R-L)/p.w;sy=(D-T)/p.h;
+  }
   for(let k=0;k<A.length;k+=2){
     pts[k]=x+lerp(A[k],B[k],u)*sx;
     pts[k+1]=y+lerp(A[k+1],B[k+1],u)*sy;
@@ -95,46 +85,29 @@ function airborne(p){
       pts[b]+pts[d]-pts[0],pts[b+1]+pts[d+1]-pts[1]]);
   }
   p.alpha=clamp((3.38-t)*1.88);
-  p.bright=.94+.06*Math.cos(t*3.2)+.06*Math.sin(t*2.8)+(lift ? .14*decay : 0);
+  p.bright=Math.min(1,.94+.06*Math.cos(t*3.2)+.06*Math.sin(t*2.8));
   if(t>=3.38)p.spent=true;
 }
 function heroPose(p){
-  if(p.fire){
-    const t=p.age-p.fire.start;
-    rect(p,p.anchor[0]+165*t,p.anchor[1]-95*t-12*Math.sin(2*t),p.w,p.h,t*.73);
-    return;
-  }
-  const t=p.lift?p.age-p.lift.at:0;
-  const lead=p.lift?Math.max(0,-60*p.lift.at)*.78*(1-Math.exp(-3.7*t)):0;
-  const n=p.n=Math.round(p.f+2+lead);
+  const n=p.f+2;
   if(n>954){p.spent=true;return}
   const [idx,sx,sy,x,y,w,h]=frames6[n-640];
   imageAt(p,heroImages[idx],sx,sy,w,h);
-  const kick=(1-Math.exp(-11*t))*Math.exp(-1.6*t);
-  rect(p,x+23*kick,y-46*kick,w,h);
-  p.alpha=clamp((954-n)/33);p.bright=1+kick*.15;
+  rect(p,x,y,w,h);
+  p.alpha=clamp((954-n)/33);
 }
 function pose(i,f){
-  const o=tracks[i],pre=i===6?f>=638&&f<750:!!preFrames[i][f];
-  const from=f-o.frame,wrap=from<0&&!pre;
+  const o=tracks[i],from=f-o.frame;
+  const pre=from<0&&f>=(i===6?638:freeAt[i]);
+  const wrap=from<0&&!pre;
   const frame=from+(wrap?period:0),serial=cycle-Number(wrap);
-  if(!pre&&frame>223)return;
+  if(frame>223)return;
   let p=o.actor;
-  if(!p||serial!==p.serial)p=o.actor={i,serial,alpha:1,bright:1,lift:null};
+  if(!p||serial!==p.serial)p=o.actor={i,serial,alpha:1,bright:1};
+  if(p.spent)return;
   p.age=frame/60;p.f=f;
-  const patch=i!==6&&pre?patchFor(i,f):null;
-  if(patch)pending.push([p,patch]);
-  if(p.spent)return;
-  if(i===6)heroPose(p);
-  else if(patch&&!p.lift)Object.assign(p,patch,{waiting:true});
-  else airborne(p);
-  if(p.spent)return;
-  if(p.lock&&!hit(p,pointer))p.lock=false;
-
-
-  if(p.fire)burn(p);
+  p.attached=i===6&&pre;
+  if(i===6)heroPose(p);else airborne(p);
+  if(p.fire&&!p.spent)burn(p);
   if(!p.spent)flight.push(p);
 }
-
-
-

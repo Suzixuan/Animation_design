@@ -1,25 +1,56 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>白花转身</title>
-<style>
-*{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;background:black;overflow:hidden}
-body{display:grid;place-items:center;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
-main{position:relative;width:min(100vw,145vh);width:min(100vw,145dvh);aspect-ratio:4/3}
-video,canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-video{mask-image:linear-gradient(to right,#000 91%,transparent)}
-@media (max-aspect-ratio:4/3){main{width:100vw}}
-</style>
-<main aria-label="白花缓慢转身。轻触伸出的花瓣让它提前离开。碰触飘起的花瓣，花瓣会化作金色火星。">
-<video id="film" src="loop.mp4" muted playsinline loop preload="auto" disablepictureinpicture></video>
-<canvas id="air" width="1440" height="1080"></canvas>
+<meta name="theme-color" content="#000000">
+<title>Afterglow</title>
+<link rel="stylesheet" href="banner.css">
+</head>
+<body>
+<main aria-label="Afterglow" aria-description="Touch a drifting petal to ignite it.">
+  <video id="film" src="loop.mp4" muted playsinline loop preload="auto" disablepictureinpicture aria-label="A white flower turns as its petals drift toward the light."></video>
+  <canvas id="air" width="1440" height="1080" aria-hidden="true"></canvas>
 </main>
+<header aria-hidden="true">
+  <svg viewBox="-40 -40 80 80" stroke="currentColor" fill="none">
+    <defs>
+      <path id="spark" stroke="none" fill="currentColor" d="M0-10C.8-2.4 2-1 7 0 2 1 .8 2.4 0 10-.8 2.4-2 1-7 0-2-1-.8-2.4 0-10Z"/>
+    </defs>
+    <g stroke-width="1.35">
+    <g id="petal-mark"><path d="M0 1C-3-3-13-18-5-21Q-1-24 3-21C13-21 5-7 0 1Z"/><path d="M0 0Q-4-11 0-18" stroke-width=".7"/></g>
+    <use href="#petal-mark" transform="rotate(60)"/><use href="#petal-mark" transform="rotate(120)"/><use href="#petal-mark" transform="rotate(180)"/><use href="#petal-mark" transform="rotate(240)"/><use href="#petal-mark" transform="rotate(300)"/>
+    <circle r="3" fill="#d9b373"/>
+    </g>
+    <circle r="29" stroke-width=".9" stroke-dasharray="37 8.55" transform="rotate(8)" opacity=".7"/>
+    <circle r="35" stroke-width="1.5" stroke-dasharray="1 8.163" opacity=".6"/>
+    <use href="#spark" transform="translate(29 0) scale(.65)"/>
+    <use href="#spark" transform="translate(-29 0) scale(.65)"/>
+    <use href="#spark" transform="translate(0 29) scale(.45)"/>
+    <use href="#spark" transform="translate(0 -29) scale(.45)"/>
+  </svg>
+</header>
+<footer aria-hidden="true">
+  <svg class="bud" viewBox="-16 -12 32 24" fill="none" stroke="currentColor">
+    <path d="M-14 0Q-3-1 0-8Q3-1 14 0Q3 1 0 8Q-3 1-14 0Z" stroke-width=".85"/>
+    <circle r="1.8" fill="currentColor" stroke="none"/>
+  </svg>
+  <div class="rule"><i id="progress"></i></div>
+  <svg class="stars" viewBox="-8 -18 70 36" fill="currentColor">
+    <use href="#spark" transform="scale(.55)"/>
+    <use href="#spark" transform="translate(26) scale(1.55)"/>
+    <use href="#spark" transform="translate(52) scale(.55)"/>
+    <circle cx="10" r="1"/><circle cx="42" r="1"/>
+    <path d="M17-9 35 9M17 9 35-9" stroke="currentColor" stroke-width=".65" opacity=".8"/>
+  </svg>
+</footer>
 <script src="petals.js"></script>
 <script src="fire.js"></script>
 <script src="petal6.js"></script>
 <script src="mesh.js"></script><script src="masks.js"></script><script src="gpu.js"></script><script src="actor.js"></script>
 <script src="scene.js"></script>
+</body>
 </html>
+
+
 

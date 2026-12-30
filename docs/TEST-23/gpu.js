@@ -74,7 +74,7 @@ function gpu(gl){
       const {s,sx,sy,w,h,fire:b}=p;
       gl.bindTexture(gl.TEXTURE_2D,s.tex);
       gl.uniform4f(uniforms.box,sx/s.im.width,sy/s.im.height,w/s.im.width,h/s.im.height);
-      gl.uniform2f(uniforms.size,w,h);
+      gl.uniform2f(uniforms.size,b?.w??w,b?.h??h);
       gl.uniform2f(uniforms.light,p.alpha,p.bright);
       if(b)gl.uniform4f(uniforms.burn,b.x,b.y,b.front,b.scale);
       else gl.uniform4f(uniforms.burn,0,0,-1,0);
@@ -104,7 +104,8 @@ function canvas2d(ctx){
       ctx.setTransform((m[4]-m[0])/w,(m[5]-m[1])/w,(m[20]-m[0])/h,(m[21]-m[1])/h,m[0],m[1]);
       if(!b)ctx.drawImage(s.im,sx,sy,w,h,0,0,w,h);
       else{
-        if(!b.canvas){
+        if(!b.canvas||b.frame!==p.sy+p.sx*4096||b.sheet!==s){
+          b.frame=p.sy+p.sx*4096;b.sheet=s;
           b.canvas=document.createElement('canvas');b.canvas.width=w;b.canvas.height=h;
           b.ctx=b.canvas.getContext('2d');b.ctx.drawImage(s.im,sx,sy,w,h,0,0,w,h);
           b.img=b.ctx.getImageData(0,0,w,h);

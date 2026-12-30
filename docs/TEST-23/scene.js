@@ -1,5 +1,17 @@
+const progress=document.getElementById('progress');
 const film=document.querySelector('#film'),air=document.querySelector('#air');
-const period=1237,tracks=window.petals,trace=[],flight=[],pending=[];
+const period=1237,tracks=window.petals,flight=[];
+// Let the compositor move the small marker. Resync only at timeline changes.
+const marker=progress.animate([{transform:'translateX(-100%)'},{transform:'translateX(0)'}],{
+  duration:period*1000/60,iterations:Infinity
+});
+function syncProgress(){
+  if(film.paused||film.seeking||film.readyState<3)marker.pause();
+  else marker.play();
+  marker.currentTime=film.currentTime*1000;
+}
+marker.pause();
+for(const type of ['playing','pause','seeked','waiting'])film.addEventListener(type,syncProgress);
 let pointer=null,lastPointer=0,prev=-1,last=0,cycle=0,shown=0,dirty=true,ready=false;
 const gl=air.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false});
 let renderer=gl?gpu(gl):canvas2d(air.getContext('2d'));
@@ -16,7 +28,19 @@ async function prepare(){
     const {width:w,height:h}=s.im;
     canvas.width=w;canvas.height=h;
     c.drawImage(s.im,0,0);
-    const rgba=c.getImageData(0,0,w,h).data;
+    const pixels=c.getImageData(0,0,w,h),rgba=pixels.data;
+    // Fade only the translucent fringe of the cutouts. Leave solid detail,
+    // original footage, and the hole-filling patches untouched.
+    if(tracks.some(p=>p.sheet===s)){
+      for(let k=3;k<rgba.length;k+=4){
+        const a=rgba[k]/255;
+        if(a<.85)rgba[k]*=Math.min(1,a/.85);
+      }
+      const clean=document.createElement('canvas');
+      clean.width=w;clean.height=h;
+      clean.getContext('2d').putImageData(pixels,0,0);
+      s.im=clean;
+    }
     s.a=new Uint8Array(w*h);
     for(let i=0;i<s.a.length;i++)s.a[i]=rgba[i*4+3];
     renderer.upload(s);
@@ -43,7 +67,7 @@ function aim(e){
   if(ready&&!pick(next)&&pointer&&now-lastPointer<80&&len<380){
     for(let j=4;j<len;j+=4)if(pick({x:lerp(next.x,pointer.x,j/len),y:lerp(next.y,pointer.y,j/len)}))break;
   }
-  if(ready&&(!pointer||len>2))trace.push({...next,time:now});
+  
   pointer=next;lastPointer=now;dirty=true;
 }
 function reset(){
@@ -55,20 +79,21 @@ function animate(now){
   if(gl?.isContextLost())return;
   const f=Math.max(0,Math.min(period-1,Math.round(shown*60)));
   if(f===prev&&!dirty&&now-last<16)return;
-  if(f===prev&&!dirty&&!motes.length&&!trace.length)return;
+  if(f===prev&&!dirty&&!motes.length)return;
   const dt=Math.min(.055,(now-last)/1000);last=now;dirty=false;
   if(f<prev-1){
     if(prev>period-35&&f<35)cycle++;
     else reset();
   }
-  prev=f;flight.length=0;pending.length=0;renderer.begin();
+  if(f<prev-1)syncProgress();
+  prev=f;flight.length=0;renderer.begin();
   for(let i=0;i<tracks.length;i++)pose(i,f);
   if(pointer)for(let i=flight.length-1;i>=0;i--)if(contact(flight[i],pointer))break;
-  for(const [p,patch] of pending)if(p.lift)renderer.draw(patch);
-  for(const p of flight)if(!p.waiting)renderer.draw(p);
-  if(motes.length||trace.length)drawAsh(dt,now);
+  for(const p of flight)if(p.cover&&p.fire)renderer.draw(p.cover);
+  for(const p of flight)if(!p.cover||p.fire)renderer.draw(p);
+  if(motes.length)drawAsh(dt);
 }
-function leave(){pointer=null;trace.length=0;dirty=true}
+function leave(){pointer=null;dirty=true}
 window.addEventListener('pointermove',aim);
 window.addEventListener('pointerdown',e=>{aim(e);if(film.paused&&ready)film.play().catch(()=>{});});
 window.addEventListener('pointerup',e=>{if(e.pointerType==='touch')leave()});
@@ -87,4 +112,7 @@ if(film.requestVideoFrameCallback){
   requestAnimationFrame(present);
 }
 prepare();
+
+
+
 
