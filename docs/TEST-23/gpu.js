@@ -44,7 +44,10 @@ function gpu(gl){
       float r=length(v);
       float core=1.-smoothstep(.04,.18,length(v*vec2(1.17,.81)));
       vec3 color=vec3(1.,.94,.72)*core+vec3(1.,.48,.085)*(.66*exp(-5.8*r)+.12*exp(-2.3*r));
-      frag=vec4(color*opacity,0.);
+      // The page composites a premultiplied canvas. Zero alpha can erase
+      // additive light over transparent pixels in a separate browser layer.
+      vec3 light=color*opacity;
+      frag=vec4(light,max(light.r,max(light.g,light.b)));
     }`);
   const uniforms={};
   for(const k of ['box','burn','size','light','image','grain'])uniforms[k]=gl.getUniformLocation(petal,k);
@@ -89,7 +92,7 @@ function gpu(gl){
     },
     flush(){
       if(!n)return;
-      gl.useProgram(dust);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);
+      gl.useProgram(dust);gl.blendFunc(gl.ONE,gl.ONE);
       gl.bufferSubData(AB,0,data,0,n);gl.drawArrays(gl.POINTS,0,n/4);n=0;
     }
   };
