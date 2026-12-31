@@ -3,7 +3,10 @@ html,body{width:100%;height:100%;margin:0;background:black;overflow:hidden}
 body{display:grid;place-items:center;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;--gold:#dfbc81;--edge:clamp(24px,4.4vw,100px)}
 main{position:relative;width:min(100vw,145vh);width:min(100vw,145dvh);aspect-ratio:4/3}
 video,canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-video{mask-image:linear-gradient(to right,#000 91%,transparent)}
+/* The black backdrop only needs a fade along the last 9% of the film.
+   Keep a full-resolution drawing buffer just over the flight corridor. */
+main::before{content:"";position:absolute;right:0;top:0;height:100%;width:9%;background:linear-gradient(to right,transparent,black);z-index:1;pointer-events:none}
+#air{left:20%;width:80%;height:71.111111%;z-index:2}
 
 header,footer{position:fixed;pointer-events:none;color:var(--gold)}
 header{left:var(--edge);top:max(5.3%,env(safe-area-inset-top));width:clamp(42px,4.1vw,68px)}

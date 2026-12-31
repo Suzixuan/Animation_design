@@ -1,4 +1,6 @@
 function gpu(gl){
+  // Keep vertex projection and input in the original 1440 x 1080 coordinates.
+  gl.viewport(gl.canvas.width-1440,gl.canvas.height-1080,1440,1080);
   const V=gl.VERTEX_SHADER,F=gl.FRAGMENT_SHADER,AB=gl.ARRAY_BUFFER;
   function program(v,f){
     const p=gl.createProgram();
@@ -56,6 +58,7 @@ function gpu(gl){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,field);
   gl.activeTexture(gl.TEXTURE0);gl.enable(gl.BLEND);
   const data=new Float32Array(4*4096);
+  gl.bufferData(AB,data.byteLength,gl.DYNAMIC_DRAW);
   let n=0;
   return {
     name:'WebGL2',
@@ -78,7 +81,7 @@ function gpu(gl){
       gl.uniform2f(uniforms.light,p.alpha,p.bright);
       if(b)gl.uniform4f(uniforms.burn,b.x,b.y,b.front,b.scale);
       else gl.uniform4f(uniforms.burn,0,0,-1,0);
-      gl.bufferData(AB,p.tri,gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,p.tri.length/4);
+      gl.bufferSubData(AB,0,p.tri);gl.drawArrays(gl.TRIANGLES,0,p.tri.length/4);
     },
     dot(x,y,r,a){
       if(n>=data.length)return;
@@ -87,12 +90,14 @@ function gpu(gl){
     flush(){
       if(!n)return;
       gl.useProgram(dust);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);
-      gl.bufferData(AB,data.subarray(0,n),gl.STREAM_DRAW);gl.drawArrays(gl.POINTS,0,n/4);n=0;
+      gl.bufferSubData(AB,0,data,0,n);gl.drawArrays(gl.POINTS,0,n/4);n=0;
     }
   };
 }
 // WebGL-disabled browsers use the same timing and UV hits on a single tangent plane.
 function canvas2d(ctx){
+  const offset=1440-ctx.canvas.width;
+  ctx.translate(-offset,0);
   const sprite=document.createElement('canvas');sprite.width=sprite.height=32;
   const pen=sprite.getContext('2d'),g=pen.createRadialGradient(16,16,0,16,16,16);
   g.addColorStop(0,'#fff9db');g.addColorStop(.15,'#ffda8e');g.addColorStop(.31,'#ffab4660');g.addColorStop(1,'#ff810000');
@@ -101,7 +106,7 @@ function canvas2d(ctx){
     draw(p){
       const {s,sx,sy,w,h,tri:m,fire:b}=p;
       ctx.save();ctx.globalAlpha=p.alpha;
-      ctx.setTransform((m[4]-m[0])/w,(m[5]-m[1])/w,(m[20]-m[0])/h,(m[21]-m[1])/h,m[0],m[1]);
+      ctx.setTransform((m[4]-m[0])/w,(m[5]-m[1])/w,(m[20]-m[0])/h,(m[21]-m[1])/h,m[0]-offset,m[1]);
       if(!b)ctx.drawImage(s.im,sx,sy,w,h,0,0,w,h);
       else{
         if(!b.canvas||b.frame!==p.sy+p.sx*4096||b.sheet!==s){

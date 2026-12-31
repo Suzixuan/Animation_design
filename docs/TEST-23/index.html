@@ -10,7 +10,7 @@
 <body>
 <main aria-label="Afterglow" aria-description="Touch a drifting petal to ignite it.">
   <video id="film" src="loop.mp4" muted playsinline loop preload="auto" disablepictureinpicture aria-label="A white flower turns as its petals drift toward the light."></video>
-  <canvas id="air" width="1440" height="1080" aria-hidden="true"></canvas>
+  <canvas id="air" width="1152" height="768" aria-hidden="true"></canvas>
 </main>
 <header aria-hidden="true">
   <svg viewBox="-40 -40 80 80" stroke="currentColor" fill="none">
@@ -46,7 +46,7 @@
 </footer>
 <script src="petals.js"></script>
 <script src="fire.js"></script>
-<script src="petal6.js"></script>
+<script id="latePetal" async fetchpriority="low" src="petal6.js"></script>
 <script src="mesh.js"></script><script src="masks.js"></script><script src="gpu.js"></script><script src="actor.js"></script>
 <script src="scene.js"></script>
 </body>

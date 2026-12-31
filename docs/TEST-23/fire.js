@@ -23,6 +23,7 @@ function spark(x,y,k=1){
 }
 function ignite(p,pt){
   if(p.fire||p.spent)return;
+  dirty=true;
   const x=pt.u*p.w,y=pt.v*p.h,scale=.77*Math.max(p.w,p.h);
   const b=p.fire={x,y,w:p.w,h:p.h,scale,start:p.age,front:0,rate:0,ash:[],next:0};
   let far=0;
@@ -62,3 +63,4 @@ function drawAsh(dt){
   motes.length=n;
   renderer.flush();
 }
+
